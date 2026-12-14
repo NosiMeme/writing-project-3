@@ -1,49 +1,35 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const menuButton = document.querySelector(".menu-toggle");
+  const navigation = document.querySelector("nav");
 
-const quizForm = document.getElementById("quizForm");
-const quizResult = document.getElementById("quizResult");
+  if (menuButton && navigation) {
+    menuButton.addEventListener("click", () => {
+      const isOpen = navigation.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.textContent = isOpen ? "Close ✕" : "Menu ☰";
+    });
+  }
 
-if (quizForm && quizResult) {
-  quizForm.addEventListener("submit", function (event) {
-    event.preventDefault();
+  const planButton = document.getElementById("make-plan");
+  if (planButton) {
+    planButton.addEventListener("click", () => {
+      const task = document.getElementById("task").value.trim();
+      const step = document.getElementById("step").value.trim();
+      const result = document.getElementById("plan-result");
 
-    const selected = document.querySelector('input[name="answer"]:checked');
+      result.style.display = "block";
+      if (!task || !step) {
+        result.textContent = "Fill in both boxes so you can make your plan.";
+        return;
+      }
 
-    if (!selected) {
-      quizResult.textContent = "Choose an answer first.";
-      return;
-    }
+      result.innerHTML = `<strong>Your first step</strong><p>Task: ${safeText(task)}</p><p>Start with: ${safeText(step)}</p><p>Try working on it for 10 minutes. You can take it one step at a time.</p>`;
+    });
+  }
+});
 
-    const answer = selected.value;
-
-    if (answer === "1") {
-      quizResult.textContent =
-        "You already have a helpful habit! Keep breaking assignments into smaller steps and giving yourself time to review.";
-    } else if (answer === "2") {
-      quizResult.textContent =
-        "Distractions may be getting in your way. Try a short study session with your phone put away.";
-    } else {
-      quizResult.textContent =
-        "You might be waiting until pressure builds. Try starting with just one small part of your next assignment.";
-    }
-  });
-}
-
-const planButton = document.getElementById("planButton");
-const planResult = document.getElementById("planResult");
-
-if (planButton && planResult) {
-  planButton.addEventListener("click", function () {
-    const task = document.getElementById("task").value.trim();
-    const firstStep = document.getElementById("firstStep").value.trim();
-
-    if (!task || !firstStep) {
-      planResult.textContent =
-        "Please fill in both boxes to make your plan.";
-      return;
-    }
-
-    planResult.textContent =
-      "Your plan: Work on '" + task + "' by starting with: " +
-      firstStep + ". You can do this one step at a time!";
-  });
+function safeText(text) {
+  return text.replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[character]));
 }
